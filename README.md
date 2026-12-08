@@ -237,6 +237,8 @@ Before energizing a completed board:
 
 [Portfolio](https://hossam-mamdouh.github.io/)
 
+[LinkedIn](https://www.linkedin.com/in/hossam-mamdouh/)
+
 ## License
 
 This repository is licensed under the [MIT License](LICENSE).
