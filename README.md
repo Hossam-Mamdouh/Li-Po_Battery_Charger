@@ -1,261 +1,242 @@
-PowerCore 3V3
+# PowerCore 3V3
 
-USB-C 1S Li-Po Power Management & 3.3 V Supply PCB
+**USB-C 1S Li-Po power management and 3.3 V supply PCB**
 
-PowerCore 3V3 is a compact power-management board for a single-cell
-Li-Po battery. It combines USB-C input, Li-Po charging, system
-power-path management, battery protection, and a regulated 3.3 V output.
+PowerCore 3V3 is a compact hardware platform that charges a single-cell
+lithium-polymer battery, manages power from USB or battery, protects the
+battery, and provides a regulated 3.3 V output for embedded projects.
 
-Features
+| | |
+|---|---|
+| **Board revision** | A |
+| **Status** | Prototype / engineering design |
+| **Battery** | 1S Li-Po (JST-PH 2-pin) |
+| **Input** | USB-C 5 V |
+| **Output** | 3.3 V, intended for up to 500 mA |
+| **Charge current** | Up to approximately 500 mA |
+| **Design tool** | KiCad 10.0 |
 
-USB-C 5 V power input
+![PowerCore 3V3 top view](Photos/Top.png)
 
-1S Li-Po battery support
+## Features
 
-MCP73871 charger with system power-path management
+- USB-C 5 V input with 5.1 kΩ CC pulldowns
+- MCP73871 1S Li-Po charger and system power-path management
+- DW01A and FS8205A battery protection
+- TPS63802 buck-boost regulator for a stable 3.3 V output
+- 1.5 A USB input PTC protection
+- Charge and status indication LEDs
+- Separate load and battery JST-PH connectors
+- KiCad source, fabrication exports, and assembly position files included
 
-DW01A + FS8205A battery protection
+## Power Architecture
 
-TPS63802 buck-boost regulator
-
-Regulated 3.3 V output
-
-Designed for up to 500 mA system load
-
-Approximately 500 mA maximum programmed charge current
-
-USB input PTC protection
-
-Charge/status indication LEDs
-
-Power Architecture
-
+```text
 USB-C 5 V
-    |
-    v
-Input Protection
-    |
-    v
-MCP73871 Charger + Power Path
-    |                    |
-    v                    v
-1S Li-Po               VSYS
-    |                    |
-    v                    v
-DW01A + FS8205A      TPS63802
-Battery Protection   Buck-Boost
-                         |
-                         v
-                       3.3 V
-                         |
-                         v
-                    System Load
-
-Main Components
-
-Reference   Component      Function
-
-U2          MCP73871       Li-Po charger and power-path controller
-U3          DW01A          Battery protection controller
-Q1          FS8205A        Dual N-channel MOSFET protection switch
-U4          TPS63802       Buck-boost regulator
-F1          1.5 A PTC      USB input over-current protection
-J1          USB-C          5 V power input
-Battery     JST-PH 2-pin   1S Li-Po connection
-
-Charger Configuration
-
-Charge Current
-
-PROG1 = 2 kΩ
-
-Programs approximately 500 mA maximum charge current.
-
-The actual charging current is reduced when system load consumes part of
-the available input power.
-
-Termination Current
-
-PROG3 = 20 kΩ
-
-Sets approximately 50 mA termination current.
-
-Input Current Mode
-
-SEL = +5V_USB
-
-The charger uses the higher-current adapter mode rather than the 500 mA
-USB mode.
-
-Other Settings
-
-CE pulled high → charging enabled
-
-TE# tied to GND → safety timer enabled
-
-THERM uses a fixed 10 kΩ resistor to GND
-
-VPCC tied to +5V_USB
-
-PROG2 pulled high through 10 kΩ
-
-PG# pulled high through 10 kΩ
-
-STAT1 / STAT2 provide status indication
-
-Battery Protection
-
-The protection stage uses a DW01A controller and FS8205A dual MOSFET.
-
-For the selected FUXINSEMI FS8205A:
-
-Pin 1 → S1
-Pin 2 → D1/D2
-Pin 3 → S2
-Pin 4 → G2
-Pin 5 → D1/D2
-Pin 6 → G1
-
-Pins 2 and 5 are the common drain connection and must be electrically
-connected.
-
-External connections:
-
-Q1 S1      → B-
-Q1 S2      → GND / P-
-Q1 G1      → DW01A OD
-Q1 G2      → DW01A OC
-Q1 D1/D2   → common drain node
-
-DW01A current sense:
-
-CSI → 1 kΩ → GND / P-
-
-3.3 V Regulation
-
-The TPS63802 maintains a regulated 3.3 V rail from the 1S battery/system
-rail.
-
-Intended load: 500 mA
-
-Inductor: 0.47 µH
-
-Input capacitor: 10 µF
-
-Output capacitor: 22 µF
-
-Feedback: 511 kΩ / 91 kΩ
-
-EN: VSYS
-
-MODE: GND
-
-The buck-boost topology allows 3.3 V regulation as battery voltage moves
-above and below the output voltage.
-
-USB-C Interface
-
-The USB-C connector is configured as a power input.
-
-CC1 → 5.1 kΩ → GND
-CC2 → 5.1 kΩ → GND
-
-Input decoupling and transient protection are included.
-
-Battery Connector
-
-The current schematic uses:
-
-Battery Pin 2 → VBAT (+)
-Battery Pin 1 → B- (-)
-
-JST-PH pin numbering does not inherently define battery polarity. Verify
-the actual battery cable/mating connector pinout before connection.
-
-Clearly mark + and − on the PCB.
-
-Power Budget
-
-The intended system load is:
-
-3.3 V × 500 mA = 1.65 W
-
-The programmed 500 mA battery charge current is a maximum. Actual charge
-current depends on system load, USB supply capability, regulator
-efficiency, and charger operating conditions.
-
-PCB Layout Guidelines
-
-Keep TPS63802 input/output capacitors close to the IC.
-
-Keep the 0.47 µH inductor close to the switching pins.
-
-Keep the FB trace away from switching nodes.
-
-Use short, low-impedance high-current paths.
-
-Place USB input protection close to the USB-C connector.
-
-Use appropriate copper width for battery and system power paths.
-
-Provide solid ground copper and thermal areas.
-
-Clearly mark battery polarity.
-
-Design Status
-
-Revision: A
-Status: Prototype / Engineering Design
-
-Before manufacturing, verify:
-
-Schematic ERC
-
-PCB DRC
-
-Q1 symbol-to-footprint pin mapping
-
-Battery connector pinout
-
-PTC fuse rating and thermal derating
-
-USB-C input capability
-
-TPS63802 thermal performance
-
-Charger behavior under simultaneous load and charging
-
-Battery protection thresholds
-
-Applications
-
-Embedded systems
-
-IoT devices
-
-Portable electronics
-
-Battery-powered sensors
-
-ESP32-based products
-
-Automation systems
-
-Custom electronics prototypes
-
-Tools
-
-KiCad 10.x
-
-LCSC components where applicable
-
-Author
-
-Hossam Mamdouh
-Embedded Systems Engineer
-
-Portfolio: https://hossam-mamdouh.github.io/
-
-License
-
-Choose an appropriate hardware/software license before public release.
+    │
+    ▼
+Input PTC + transient protection
+    │
+    ▼
+MCP73871 charger + power path
+    ├──────────────────────────┐
+    ▼                          ▼
+DW01A + FS8205A              VSYS
+battery protection           │
+    │                        ▼
+    ▼                 TPS63802 buck-boost
+1S Li-Po battery                │
+                                ▼
+                              3.3 V
+                                │
+                                ▼
+                           system load
+```
+
+## Typical Connections
+
+| Connector | Purpose |
+|---|---|
+| `USB-C1` | 5 V USB-C input |
+| `Battery1` | 1S Li-Po battery |
+| `Load1` | 3.3 V system output and ground |
+
+> [!WARNING]
+> Li-Po batteries can catch fire or explode if overcharged, over-discharged,
+> damaged, shorted, or connected with reversed polarity. Verify the battery
+> connector pinout and polarity before every connection.
+
+## Main Components
+
+| Reference | Component | Role |
+|---|---|---|
+| `U2` | MCP73871-2CCI/ML | Li-Po charger and power-path controller |
+| `U3` | DW01A | Battery protection controller |
+| `Q1` | FS8205A | Battery discharge and charge protection switches |
+| `U4` | TPS63802DLAR | 3.3 V buck-boost regulator |
+| `F1` | 1.5 A PTC | USB input over-current protection |
+| `USB-C1` | USB-C 16-pin | 5 V power input |
+| `Battery1`, `Load1` | JST-PH S2B-PH-K-S | Battery and load connections |
+
+## Electrical Configuration
+
+### Charger
+
+| Setting | Configuration |
+|---|---|
+| Maximum charge current | `PROG1 = 2 kΩ` |
+| Termination current | `PROG3 = 20 kΩ` |
+| Input current mode | `SEL = 5 V USB` |
+| Charging enabled | `CE` pulled high |
+| Safety timer | `TE#` tied to ground |
+| Thermal setting | Fixed 10 kΩ resistor to ground |
+| Power-path input | `VPCC` tied to USB 5 V |
+
+The approximately 500 mA charge-current setting is a maximum. The MCP73871
+can reduce charge current when the load consumes input power or the USB
+source cannot supply enough current.
+
+### 3.3 V Output
+
+| Parameter | Value |
+|---|---|
+| Output voltage | 3.3 V |
+| Intended load | Up to 500 mA |
+| Regulator | TPS63802 |
+| Switching inductor | 0.47 µH |
+| Input capacitor | 10 µF |
+| Output capacitor | 22 µF |
+| Feedback divider | 511 kΩ / 91 kΩ |
+| Enable | `VSYS` |
+| Mode | Ground |
+
+The buck-boost topology maintains 3.3 V when the battery voltage is both
+above and below the regulated output voltage.
+
+### USB-C Input
+
+The USB-C connector is configured for power input:
+
+- `CC1` → 5.1 kΩ → ground
+- `CC2` → 5.1 kΩ → ground
+- `D1` provides input transient/ESD protection
+- `F1` provides 1.5 A PTC input protection
+
+## Battery and Output Polarity
+
+The current KiCad schematic uses:
+
+| JST-PH pin | Connection |
+|---|---|
+| Pin 2 | Battery positive |
+| Pin 1 | Battery negative / `B-` |
+
+JST-PH pin numbering does not define battery cable polarity. Before
+connecting a battery, confirm the mating cable and PCB silkscreen markings.
+The battery connector should also be clearly labeled with `+` and `-` in
+the enclosure or assembly drawing.
+
+## Battery Protection
+
+The protection stage uses a DW01A and the FUXINSEMI FS8205A selected in the
+design.
+
+| Q1 pin | Connection |
+|---|---|
+| 1 | `S1` |
+| 2 | `D1/D2` common drain |
+| 3 | `S2` |
+| 4 | `G2` |
+| 5 | `D1/D2` common drain |
+| 6 | `G1` |
+
+- `S1` → battery negative `B-`
+- `S2` → system ground / `P-`
+- `G1` → DW01A `OD`
+- `G2` → DW01A `OC`
+- `CSI` → 1 kΩ → system ground / `P-`
+
+## Power Budget
+
+For a 500 mA system load:
+
+```text
+3.3 V × 0.5 A = 1.65 W
+```
+
+Actual usable load and charge current vary with USB supply capability,
+charger state, battery voltage, regulator efficiency, PCB temperature, and
+component thermal limits.
+
+## Board Views
+
+| Top | Bottom |
+|---|---|
+| ![Top PCB view](Photos/Top.png) | ![Bottom PCB view](Photos/Bottom.png) |
+
+## Repository Contents
+
+```text
+Li-Po_Battery_Charger.kicad_pro  KiCad project
+Li-Po_Battery_Charger.kicad_sch  Schematic
+Li-Po_Battery_Charger.kicad_pcb  PCB layout
+Li-Po_Battery_Charger.rpt        PCB footprint report
+Fabrication_Files/
+  Gerber/                        Gerber fabrication layers
+  Drill/                         Plated and non-plated drill files
+  Li-Po_Battery_Charger.csv      BOM
+  Li-Po_Battery_Charger-all.pos  Component placement
+  Li-Po_Battery_Charger.pdf      Assembly/fabrication output
+  Li-Po_Battery_Charger.step     3D PCB model
+Photos/
+  Top.png                        Top assembly view
+  Bottom.png                     Bottom assembly view
+```
+
+## Manufacturing
+
+1. Open `Li-Po_Battery_Charger.kicad_pro` in KiCad 10.x.
+2. Run Electrical Rules Check (ERC) on the schematic.
+3. Run Design Rules Check (DRC) on the PCB.
+4. Review the footprint pin mapping, especially `U3` and `Q1`.
+5. Confirm battery cable polarity and JST-PH pin assignment.
+6. Order a prototype before committing to a larger assembly batch.
+
+The ready-to-manufacture-style export is available in
+`Fabrication_Files/`. Submit the Gerber and drill files together with the
+exclusion-specific requirements of the chosen PCB manufacturer.
+
+## Prototype Verification Checklist
+
+Before energizing a completed board:
+
+- [ ] Verify the battery connector is wired to the same pinout used by the PCB.
+- [ ] Verify no shorts exist from the 5 V, system, battery, and 3.3 V rails to ground.
+- [ ] Verify USB-C 5 V polarity and source capability.
+- [ ] Verify `U3` and `Q1` pin mapping against their datasheets.
+- [ ] Confirm 3.3 V regulation with and without the battery.
+- [ ] Test charging behavior both with and without a system load.
+- [ ] Verify charge termination, status LEDs, thermal behavior, and battery protection.
+- [ ] Verify PTC and regulator thermal derating in the final enclosure.
+
+> [!CAUTION]
+> This is a prototype design. It has not been independently certified for
+> safety, battery compliance, or production use.
+
+## Applications
+
+- ESP32 and other microcontroller projects
+- Battery-powered sensors
+- Portable embedded systems
+- IoT automation hardware
+- Custom electronics prototypes
+
+## Author
+
+**Hossam Mamdouh** — Embedded Systems Engineer
+
+[Portfolio](https://hossam-mamdouh.github.io/)
+
+## License
+
+This repository is licensed under the [MIT License](LICENSE).
