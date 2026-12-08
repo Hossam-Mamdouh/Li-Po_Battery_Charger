@@ -219,10 +219,6 @@ Before energizing a completed board:
 - [ ] Verify charge termination, status LEDs, thermal behavior, and battery protection.
 - [ ] Verify PTC and regulator thermal derating in the final enclosure.
 
-> [!CAUTION]
-> This is a prototype design. It has not been independently certified for
-> safety, battery compliance, or production use.
-
 ## Applications
 
 - ESP32 and other microcontroller projects
